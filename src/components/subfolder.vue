@@ -232,6 +232,9 @@ export default {
   width: 100%;
   display: inline-block;
   padding-left:0.2rem;
+  /* 提升为独立合成层：避免 Chrome 滚动经过底部固定搜索框时，整行文字/图标漏绘（只显示半行或消失） */
+  transform: translateZ(0);
+  backface-visibility: hidden;
 }
 
 @media (min-width: 720px) {
