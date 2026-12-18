@@ -249,7 +249,8 @@ export default defineComponent({
     <p>此操作将删除所选择目录内的所有书签</p>
   </a-modal>
   
-  <a-table :columns="columns_addnew" :data-source="data_addnew" :pagination="false">
+  <a-table class="mg-add-table" :columns="columns_addnew" :data-source="data_addnew" :pagination="false"
+    :scroll="{ x: 'max-content' }">
     <template #headerCell="{ column }">
     </template>
     <template #bodyCell="{ column, record }">
@@ -257,7 +258,7 @@ export default defineComponent({
         <a-input v-model:value="new_folder_name" />
       </template>
       <template v-else-if="column.title == '父目录'">
-        <a-select style="width: 160px" v-model:value="new_father_id" v-if="data">
+        <a-select class="mg-father-select" v-model:value="new_father_id" v-if="data">
           <a-select-option v-for="item in data" :value="item.value" :lv="item.lv"> {{ item.label
           }}</a-select-option>
         </a-select>
@@ -269,7 +270,8 @@ export default defineComponent({
   </a-table>
 
 
-  <a-table :columns="columns" :data-source="data" v-if="data" :pagination="false">
+  <a-table class="mg-folder-table" :columns="columns" :data-source="data" v-if="data" :pagination="false"
+    :scroll="{ x: 'max-content' }">
     <template #headerCell="{ column }">
       <template v-if="column.title == 'lv'">
         <span>已有目录</span>
@@ -305,7 +307,8 @@ export default defineComponent({
     </template>
   </a-table>
 
-  <a-drawer width="100%" title="修改目录" placement="bottom" :visible="visible" @close="closeDrawer" :class="drawerclass">
+  <a-drawer width="100%" title="修改目录" placement="bottom" :visible="visible" @close="closeDrawer"
+    :class="[drawerclass, 'mg-drawer']">
     <template #extra>
       <a-button type="primary" danger @click="addBookmark(editId, '删除')">删除</a-button>
     </template>
@@ -329,7 +332,7 @@ export default defineComponent({
   </a-drawer>
 
   <a-drawer width="100%" title="移动书签" placement="bottom" :visible="movebookmark_drawer_visible"
-    @close="close_movebookmark_drawer" :class="drawerclass">
+    @close="close_movebookmark_drawer" :class="[drawerclass, 'mg-drawer']">
     <a-form name="basic" :label-col="{ span: 4 }" :wrapper-col="{ span: 20 }" autocomplete="off">
       <a-form-item label="本目录内书签移动到：">
         <a-select style="width: 100%" v-model:value="father_id" v-if="data">
@@ -346,5 +349,52 @@ export default defineComponent({
     </a-form>
   </a-drawer>
 </template>
-<style scoped>
+<style>
+/* 非 scoped：本组件为多根节点，且 a-drawer  teleport 到 body，
+   scoped + :deep 无法命中；用唯一 mg- 前缀 class 限定，避免污染其他页面 */
+.mg-father-select {
+  width: 160px;
+}
+
+/* 平板及以下：表格内容超宽时允许横向滚动，避免撑破页面布局 */
+@media screen and (max-width: 992px) {
+  .mg-add-table .ant-table,
+  .mg-folder-table .ant-table {
+    overflow-x: auto;
+  }
+}
+
+/* 手机端：优化目录管理页排版 */
+@media screen and (max-width: 768px) {
+  /* 新增目录表：父目录下拉占满可用宽度 */
+  .mg-father-select {
+    width: 100%;
+    min-width: 140px;
+  }
+
+  /* 已有目录表：小屏隐藏低优先级的「文摘 / 笔记 / 图贴」三列（第3、4、5列），
+     让目录名、书签数与操作在手机首屏完整可见；其余内容仍可横向滚动 */
+  .mg-folder-table .ant-table-thead > tr > th:nth-child(3),
+  .mg-folder-table .ant-table-thead > tr > th:nth-child(4),
+  .mg-folder-table .ant-table-thead > tr > th:nth-child(5),
+  .mg-folder-table .ant-table-tbody > tr > td:nth-child(3),
+  .mg-folder-table .ant-table-tbody > tr > td:nth-child(4),
+  .mg-folder-table .ant-table-tbody > tr > td:nth-child(5) {
+    display: none;
+  }
+
+  /* 操作列：链接允许换行、缩小分隔符间距，避免在窄屏溢出 */
+  .mg-folder-table .ant-table-tbody > tr > td:last-child {
+    white-space: normal;
+    line-height: 1.9;
+  }
+  .mg-folder-table .ant-table-tbody .ant-divider-vertical {
+    margin: 0 4px;
+  }
+
+  /* 抽屉表单：窄屏下标签留出固定宽度，避免文字被挤压换行（用 mg-drawer 限定，不污染全局抽屉） */
+  .mg-drawer .ant-form-item-label {
+    flex: 0 0 72px;
+  }
+}
 </style>

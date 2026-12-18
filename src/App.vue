@@ -41,6 +41,8 @@ import {
   TranslationOutlined,
   MessageOutlined,
   LoadingOutlined,
+  MenuUnfoldOutlined,
+  MenuFoldOutlined,
 } from "@ant-design/icons-vue";
 import md5 from "js-md5";
 import VirtualKeyboard from "./components/VirtualKeyboard.vue";
@@ -129,6 +131,8 @@ export default defineComponent({
     CloseOutlined,
     SearchOutlined, SyncOutlined, GlobalOutlined, ApiOutlined, KeyOutlined, FireOutlined, ReadOutlined, GroupOutlined, ScanOutlined,
     TranslationOutlined, MessageOutlined, LoadingOutlined,
+    MenuUnfoldOutlined,
+    MenuFoldOutlined,
     RightOutlined,
     DownOutlined,
     AppstoreOutlined,
@@ -456,6 +460,10 @@ export default defineComponent({
     });
 
     onMounted(() => {
+      // 小屏幕（< lg / 992px）默认折叠侧边栏；后续窗口尺寸变化由 antd breakpoint 自动接管
+      if (typeof window !== "undefined" && window.innerWidth < 992) {
+        state.collapsed = true;
+      }
       // 监听 localStorage 变化（跨标签页）
       window.addEventListener("storage", handleStorageChange);
       // 监听自定义事件（同标签页）
@@ -1474,8 +1482,14 @@ export default defineComponent({
     <a-layout-content :class="contenttheme">
       <a-layout>
 
-        <a-layout-sider v-model:collapsed="collapsed" :theme="theme" breakpoint="lg" collapsed-width="0"
+        <a-layout-sider v-model:collapsed="collapsed" :theme="theme" breakpoint="lg" :collapsed-width="64"
           @breakpoint="onBreakpoint">
+          <!-- 整体折叠触发按钮：仅切换侧边栏宽度，不影响各菜单内部展开/选中状态 -->
+          <div class="sider-collapse-trigger" @click="collapsed = !collapsed"
+            :title="collapsed ? '展开导航' : '折叠导航'">
+            <menu-unfold-outlined v-if="collapsed" />
+            <menu-fold-outlined v-else />
+          </div>
           <div class="logo" :theme="theme" style="display:none">
             <img :src="logourl" height="30" />
           </div>
@@ -1566,11 +1580,11 @@ export default defineComponent({
               </ul>
             </li>
           </ul>
-          <div style="text-align: center; padding-top: 10px">
+          <div class="sider-switch-row" style="text-align: center; padding-top: 10px">
             <a-switch :checked="theme == 'dark'" checked-children="Dark" un-checked-children="Light"
               @change="changeTheme" />
           </div>
-          <div style="text-align: center; padding-top: 12px; padding-bottom: 12px">
+          <div class="sider-switch-row" style="text-align: center; padding-top: 12px; padding-bottom: 12px">
             <a-switch
               :checked="isPageLocked"
               checked-children="锁定"

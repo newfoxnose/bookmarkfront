@@ -92,10 +92,53 @@
 }
 
 .ant-layout-sider{
-  width: 200px !important;
-  min-width: 200px !important;
-  max-width: 200px !important;
+  width: 200px;
+  min-width: 200px;
+  max-width: 200px;
+  transition: width 0.2s ease, min-width 0.2s ease, max-width 0.2s ease, flex 0.2s ease;
 }
+
+/* 整体折叠：侧边栏收起为仅图标栏（不改变菜单内部展开/选中状态） */
+.ant-layout-sider.ant-layout-sider-collapsed {
+  width: 64px !important;
+  min-width: 64px !important;
+  max-width: 64px !important;
+  flex: 0 0 64px !important;
+  overflow: hidden;
+}
+
+/* 折叠态：仅保留图标，隐藏文字、拖动手柄、「更多」子菜单、待办、开关与广告 */
+.ant-layout-sider.ant-layout-sider-collapsed .nav-menu-label,
+.ant-layout-sider.ant-layout-sider-collapsed .nav-drag-handle,
+.ant-layout-sider.ant-layout-sider-collapsed .nav-menu-custom .ant-menu-submenu,
+.ant-layout-sider.ant-layout-sider-collapsed .ant-collapse,
+.ant-layout-sider.ant-layout-sider-collapsed .sider-switch-row,
+.ant-layout-sider.ant-layout-sider-collapsed .sidebar-ad {
+  display: none !important;
+}
+.ant-layout-sider.ant-layout-sider-collapsed .nav-menu-custom .ant-menu-item {
+  justify-content: center;
+  padding: 0 !important;
+}
+.ant-layout-sider.ant-layout-sider-collapsed .nav-menu-item-content {
+  justify-content: center;
+  padding-left: 0 !important;
+}
+
+/* 整体折叠触发按钮 */
+.sider-collapse-trigger {
+  height: 44px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  font-size: 18px;
+  transition: background-color 0.2s;
+}
+.ant-layout-sider-dark .sider-collapse-trigger { color: rgba(255, 255, 255, 0.85); }
+.ant-layout-sider-dark .sider-collapse-trigger:hover { background-color: rgba(255, 255, 255, 0.08); }
+.ant-layout-sider-light .sider-collapse-trigger { color: rgba(0, 0, 0, 0.88); }
+.ant-layout-sider-light .sider-collapse-trigger:hover { background-color: rgba(0, 0, 0, 0.04); }
 
 /* 侧边栏样式 */
 .ant-layout-sider-dark .ant-layout-sider-zero-width-trigger {
