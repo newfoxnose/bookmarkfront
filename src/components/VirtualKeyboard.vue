@@ -46,6 +46,15 @@
           <span v-if="loading" class="confirm-spinner"></span>
           <span v-else>确认</span>
         </button>
+        <!-- 退出登录：仅 showLogout 时显示，grid 第3列（"清空"下方），第2列（"删除"下方）留空 -->
+        <button
+          v-if="showLogout"
+          class="keyboard-key action-key logout-key"
+          :disabled="loading"
+          @click="handleLogout"
+        >
+          退出登录
+        </button>
       </div>
     </div>
   </div>
@@ -84,9 +93,14 @@ export default defineComponent({
     errorMessage: {
       type: String,
       default: ''
+    },
+    // 是否显示「退出登录」按钮（仅解锁等需要登出的场景开启）
+    showLogout: {
+      type: Boolean,
+      default: false
     }
   },
-  emits: ['update:modelValue', 'confirm', 'close'],
+  emits: ['update:modelValue', 'confirm', 'close', 'logout'],
   setup(props, { emit }) {
     const inputValue = ref(props.modelValue)
     const displayInput = ref(null)
@@ -131,6 +145,11 @@ export default defineComponent({
     const closeKeyboard = () => {
       emit('close')
     }
+
+    // 退出登录：仅 emit，由父组件执行统一登出链路
+    const handleLogout = () => {
+      emit('logout')
+    }
     
     // 点击遮罩层关闭键盘
     const handleOverlayClick = () => {
@@ -146,6 +165,7 @@ export default defineComponent({
       clearInput,
       confirmInput,
       closeKeyboard,
+      handleLogout,
       handleOverlayClick
     }
   }
@@ -466,6 +486,17 @@ export default defineComponent({
 .keyboard-dark .confirm-key:hover {
   background-color: #40a9ff;
   border-color: #40a9ff;
+}
+
+/* 退出登录键：位于"清空"下方（grid 第3列），"删除"下方（第2列）自动留空；
+   尺寸继承 .keyboard-key/.action-key，与"清空"完全一致，仅文字用红色区分危险操作 */
+.logout-key {
+  grid-column: 3;
+  color: #ff4d4f;
+}
+
+.logout-key:hover {
+  color: #ff7875;
 }
 
 /* 响应式设计 */

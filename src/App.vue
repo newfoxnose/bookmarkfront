@@ -1061,6 +1061,13 @@ export default defineComponent({
       unlockError.value = '';
     };
 
+    /** 解锁键盘内退出登录：关闭键盘、解除锁屏，复用 /logout 统一登出链路 */
+    const handleLogout = () => {
+      closeUnlockKeyboard();
+      exitLockedState();
+      window.location.href = '/logout';
+    };
+
     /** 验证私有口令并解锁：调用 unlock_screen_ajax 接口 */
     const verifyAndUnlock = (password) => {
       if (unlockLoading.value) return;
@@ -1230,6 +1237,7 @@ export default defineComponent({
       handleUnlockClick,
       closeUnlockKeyboard,
       verifyAndUnlock,
+      handleLogout,
       route,
       refreshKey,
       // 可拖拽导航
@@ -1632,8 +1640,10 @@ export default defineComponent({
       :loading="unlockLoading"
       :error-message="unlockError"
       title="解锁页面"
+      :show-logout="true"
       @confirm="(v) => verifyAndUnlock(v || unlockCode)"
       @close="closeUnlockKeyboard"
+      @logout="handleLogout"
     />
 
     <a-layout-footer style="text-align: center" :class="contenttheme">

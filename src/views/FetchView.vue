@@ -214,7 +214,7 @@ export default {
       {
         title: '操作',
         key: 'action',
-        fixed: 'right',
+        fixed: 'right',  
         width: 250,
       }
     ]);

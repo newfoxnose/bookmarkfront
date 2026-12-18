@@ -69,6 +69,12 @@
         </a-button>
       </div>
 
+      <!-- 识别中提示 -->
+      <div v-if="loading" class="ocr-loading-tip">
+        <a-spin />
+        <span class="ocr-loading-text">识别中，请耐心等待...</span>
+      </div>
+
       <!-- 结果显示 -->
       <div v-if="result" class="result-section">
         <a-divider>识别结果</a-divider>
@@ -308,6 +314,20 @@ if (savedToken) {
 
 .action-section {
   margin-bottom: 24px;
+}
+
+.ocr-loading-tip {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  margin: 8px 0 24px;
+  padding: 14px;
+  color: var(--primary-color, #1890ff);
+  font-size: 15px;
+  background: var(--panel-bg, #fafafa);
+  border: 1px solid var(--border-color, #e8e8e8);
+  border-radius: 8px;
 }
 
 .result-section {
