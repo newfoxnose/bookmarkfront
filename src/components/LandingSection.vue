@@ -9,8 +9,8 @@
       全能书签网
     </div>
 
-    <div class="text-h6 font-weight-light mb-5" style="max-width: 468px;">
-      一站式服务，综合书签、 记事本、 笔记、 文件中转、 RSS阅读器、 日历、记单词等功能， 全面提升你的在线体验。
+    <div class="text-h6 font-weight-light mb-5" style="max-width: 560px;">
+      一站式在线工具箱，集书签管理、随手记、笔记、RSS阅读器、文件中转、密码管理、OCR识别、热榜、TXT电子书、数据抓取、网站状态监控等功能于一体，通过插件广场自由定制，全面提升你的在线效率。
     </div>
 
     <div class="d-flex ga-5 flex-1-1-auto flex-wrap justify-center px-4">

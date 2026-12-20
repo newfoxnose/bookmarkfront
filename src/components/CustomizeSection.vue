@@ -20,7 +20,13 @@
               :class="{ 'bg-grey-lighten-5 elevation-5 rounded': index === 0 }"
             >
               <template #prepend>
-                <img :src="item.icon" width="75px" height="75px">
+                <v-icon
+                  v-if="String(item.icon).startsWith('mdi-')"
+                  :icon="item.icon"
+                  color="primary"
+                  size="56"
+                />
+                <img v-else :src="item.icon" width="75px" height="75px">
               </template>
 
               <template #title>
@@ -45,21 +51,22 @@
 <script setup>
   const customize = [
     {
-      icon: './assets/icons/notepad.png',
-      title: 'Markdown 笔记',
-      subtitle:
-        '基于 Markdown 编辑，支持实时预览与代码高亮，随时记录灵感。',
-    },
-    {
       icon: './assets/icons/todo.png',
-      title: '日历和待办',
+      title: '日历与待办',
       subtitle:
-        '待办事项标记，设定重复任务，高效管理时间。',
+        '个人日程与待办事项管理，支持事件记录与提醒，高效安排时间。',
     },
     {
-      icon: './assets/icons/cards.png',
-      title: '卡片记忆学习',
+      icon: 'mdi-fire',
+      title: '热榜聚合',
       subtitle:
-        '简单高效，支持各种适合对照记忆的学习内容。',
+        '聚合各大平台热点资讯，一屏掌握实时热点，支持分平台刷新。',
     },
-  ]; </script>
+    {
+      icon: 'mdi-book-open-variant',
+      title: 'TXT电子书',
+      subtitle:
+        '在线阅读 TXT 格式电子书，自动记忆书签与阅读进度。',
+    },
+  ];
+</script>
