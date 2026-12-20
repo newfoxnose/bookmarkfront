@@ -983,6 +983,11 @@ export default defineComponent({
     provide('folder_list', folder_list);
 
     // ========== 页面锁定功能 ==========
+    /** 自动锁定时长（分钟）的存储键，0 表示禁用 */
+    const LOCK_TIMEOUT_KEY = 'lock_timeout_minutes';
+    const DEFAULT_LOCK_TIMEOUT = 5;
+    /** 最后活动时间戳存储键：关闭浏览器/电脑后重开时，据此判断是否超时锁屏 */
+    const LAST_ACTIVITY_KEY = 'page_last_activity';
     /** 是否存在登录 token：未登录（落地页/注册页等）不启用自动锁屏 */
     const hasLoginToken = () => {
       const token = $cookies.get('token');
@@ -993,9 +998,23 @@ export default defineComponent({
     // 未登录时忽略并清理残留的锁定标记，避免登录后一进站就被锁屏
     const isPageLocked = ref(false);
     if (hasLoginToken()) {
-      isPageLocked.value = localStorage.getItem('pageLocked') === '1';
+      const wasLocked = localStorage.getItem('pageLocked') === '1';
+      let shouldLock = wasLocked;
+      // 未锁定时关闭浏览器/电脑重开：根据最后活动时间与锁屏时长比较，超时则锁屏
+      if (!wasLocked) {
+        const lastActivity = parseInt(localStorage.getItem(LAST_ACTIVITY_KEY) || '0', 10);
+        if (lastActivity > 0) {
+          const minutes = parseInt(localStorage.getItem(LOCK_TIMEOUT_KEY) || String(DEFAULT_LOCK_TIMEOUT), 10);
+          if (minutes > 0 && Date.now() - lastActivity > minutes * 60 * 1000) {
+            shouldLock = true;
+            localStorage.setItem('pageLocked', '1');
+          }
+        }
+      }
+      isPageLocked.value = shouldLock;
     } else {
       localStorage.removeItem('pageLocked');
+      localStorage.removeItem(LAST_ACTIVITY_KEY);
     }
     const showUnlockKeyboard = ref(false);
     const unlockCode = ref('');
@@ -1108,8 +1127,6 @@ export default defineComponent({
     };
 
     /** 闲置自动锁定：超时无操作则锁定 */
-    const LOCK_TIMEOUT_KEY = 'lock_timeout_minutes';
-    const DEFAULT_LOCK_TIMEOUT = 5;
     const idleTimerRef = { current: null };
 
     const resetIdleTimer = () => {
@@ -1118,6 +1135,8 @@ export default defineComponent({
       if (!hasLoginToken() || isPageLocked.value) return;
       const minutes = parseInt(localStorage.getItem(LOCK_TIMEOUT_KEY) || String(DEFAULT_LOCK_TIMEOUT), 10);
       if (minutes <= 0 || isPageLocked.value) return;
+      // 记录最后活动时间：关闭浏览器/电脑后重开时，据此判断是否超过锁屏时长
+      localStorage.setItem(LAST_ACTIVITY_KEY, String(Date.now()));
       idleTimerRef.current = setTimeout(() => {
         enterLockedState();
       }, minutes * 60 * 1000);
