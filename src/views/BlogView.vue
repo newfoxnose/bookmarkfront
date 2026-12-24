@@ -1,38 +1,41 @@
 <template>
   <RingLoading v-model:done="loadingdone" />
-  <h3 style="text-align: center;">
-    <a-button style="display: none" type="primary" @click="showDrawer('新建笔记', 0, '', false)"><form-outlined />新建</a-button>
-    <a-button type="primary" style="margin-left: 8px" @click="showDrawer('新建笔记（MarkDown）', 0, '', true)"><form-outlined />新建（MarkDown）</a-button>
-  </h3>
+  <div class="blog-view-wrap">
+    <h3 style="text-align: center;">
+      <a-button style="display: none" type="primary" @click="showDrawer('新建笔记', 0, '', false)"><form-outlined />新建</a-button>
+      <a-button type="primary" style="margin-left: 8px" @click="showDrawer('新建笔记（MarkDown）', 0, '', true)"><form-outlined />新建（MarkDown）</a-button>
+    </h3>
 
-  <a-tabs v-model:activeKey="activeKey" @tabClick="clicktab">
-    <a-tab-pane :key="0" tab="公开">
-      <div>
-        <a-image-preview-group>
-          <div v-for="(item, index) in fileitems" style="margin-bottom: 5px">
-            <span class="ext">{{ index + 1 }}</span>
-            <a
-              style="margin-left: 20px"
-              @click="showDrawer(item.title, item.id)"
-              > {{ item.title }}</a
-            >
-            <eye-invisible-two-tone
-              v-if="item.is_private == '1'"
-              style="margin-left: 3px"
-            />
-            <like-two-tone
-              v-if="item.is_recommend == '1'"
-              style="margin-left: 3px"
-            />
+    <a-tabs v-model:activeKey="activeKey" @tabClick="clicktab" class="blog-tabs">
+      <a-tab-pane :key="0" tab="公开">
+        <div>
+          <a-image-preview-group>
+            <div v-for="(item, index) in fileitems" class="blog-list-item" style="margin-bottom: 5px">
+              <span class="ext">{{ index + 1 }}</span>
+              <a
+                class="item-title"
+                style="margin-left: 20px"
+                @click="showDrawer(item.title, item.id)"
+                > {{ item.title }}</a
+              >
+              <eye-invisible-two-tone
+                v-if="item.is_private == '1'"
+                style="margin-left: 3px"
+              />
+              <like-two-tone
+                v-if="item.is_recommend == '1'"
+                style="margin-left: 3px"
+              />
 
-            <span style="margin-left: 20px" class="font-color-by-theme">( {{ item.createtime }})</span>
-          
+              <span class="item-time font-color-by-theme" style="margin-left: 20px">( {{ item.createtime }})</span>
 
-            <a
-              style="margin-left: 20px"
-              @click="showconfirmdelete(item.id,  '')"
-              >删除</a
-            >
+
+              <a
+                class="item-delete"
+                style="margin-left: 20px"
+                @click="showconfirmdelete(item.id,  '')"
+                >删除</a
+              >
 
             <!--
             <div style="margin-left: 50px"><a-image
@@ -60,10 +63,11 @@
       <div v-if="show_private == true">
         <div>
           <a-image-preview-group>
-            <div v-for="(item, index) in fileitems" style="margin-bottom: 5px">
+            <div v-for="(item, index) in fileitems" class="blog-list-item" style="margin-bottom: 5px">
               <span class="ext">{{ index + 1 }}</span>
-           
+
               <a
+              class="item-title"
               style="margin-left: 20px"
               @click="
                   showDrawer(
@@ -74,7 +78,7 @@
                 "
               > {{ item.title }}</a
             >
-             
+
               <eye-invisible-two-tone
                 v-if="item.is_private == '1'"
                 style="margin-left: 3px"
@@ -83,9 +87,10 @@
                 v-if="item.is_recommend == '1'"
                 style="margin-left: 3px"
               />
-              <span style="margin-left: 20px" class="font-color-by-theme">( {{ item.createtime }})</span>
-             
+              <span class="item-time font-color-by-theme" style="margin-left: 20px">( {{ item.createtime }})</span>
+
               <a
+                class="item-delete"
                 style="margin-left: 20px"
                 @click="
                   showconfirmdelete(
@@ -99,6 +104,7 @@
                 :key="img.label"
                 :width="200"
                 :src="img"
+                class="item-image"
               />
             </div>
           </a-image-preview-group>
@@ -115,6 +121,7 @@
       </div>
     </a-tab-pane>
   </a-tabs>
+  </div>
   <a-modal
     v-model:visible="visible"
     :title="updatedDrawerTitle"
@@ -127,14 +134,14 @@
     <div class="form-header">
       <a-form :model="formState">
         <a-row>
-          <a-col :span="8">
+          <a-col :xs="24" :sm="24" :md="8" :lg="8">
             <p>
               <a-input
                 v-model:value="formState.title"
                 placeholder="请输入标题"
               /></p
           ></a-col>
-          <a-col :span="4">
+          <a-col :xs="12" :sm="12" :md="4" :lg="4">
             <p style="padding-left: 20px">
               <a-select
                 style="width: 100%"
@@ -152,7 +159,7 @@
               </a-select>
             </p></a-col
           >
-          <a-col :span="4">
+          <a-col :xs="12" :sm="12" :md="4" :lg="4">
             <p style="padding-left: 20px; white-space: nowrap">
               <a-checkbox v-model:checked="formState.is_recommend"
                 >置顶</a-checkbox
@@ -160,7 +167,7 @@
               <a-checkbox v-model:checked="formState.is_private">私密</a-checkbox>
             </p></a-col
           >
-          <a-col :span="8" align="right">
+          <a-col :xs="24" :sm="24" :md="8" :lg="8" align="right" class="form-actions-col">
             <a-button
               type="primary"
               @click="save(privateCode)"
@@ -285,6 +292,32 @@
 .editor-container .md-editor .md-content {
   height: calc(100% - 50px) !important;
 }
+
+/* 小屏设备：弹窗 body 改为 flex 列布局，编辑器自适应剩余高度，避免头部变高后底部被裁切 */
+@media screen and (max-width: 768px) {
+  .full-modal .ant-modal-body {
+    display: flex;
+    flex-direction: column;
+  }
+  .editor-container {
+    flex: 1;
+    min-height: 0;
+    height: auto;
+  }
+  .form-header {
+    margin-bottom: 8px;
+  }
+  .form-header .ant-col p {
+    padding-left: 0 !important;
+    margin-bottom: 8px;
+  }
+  .form-header .form-actions-col {
+    text-align: left !important;
+  }
+  .form-header .form-actions-col .ant-btn {
+    margin: 4px 8px 4px 0 !important;
+  }
+}
 </style>
 <style scoped>
 .ext {
@@ -300,6 +333,50 @@
   padding: 2px;
   margin: 3px;
   margin-right: 5px;
+}
+
+/* 小屏设备：列表行由单行内联改为 flex 换行，避免标题/时间/删除相互挤压溢出 */
+@media screen and (max-width: 768px) {
+  .blog-view-wrap {
+    padding: 0 12px;
+  }
+  .blog-list-item {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 4px 8px;
+    padding: 8px 2px;
+    border-bottom: 1px solid var(--border-color-light);
+  }
+  .blog-list-item .ext {
+    width: 26px;
+    margin: 0;
+    padding: 1px 2px;
+    font-size: 12px;
+  }
+  .blog-list-item .item-title {
+    flex: 1 1 62%;
+    margin-left: 0 !important;
+    min-width: 0;
+    word-break: break-word;
+    font-size: 15px;
+    line-height: 1.4;
+  }
+  .blog-list-item .item-time,
+  .blog-list-item .item-delete {
+    margin-left: 0 !important;
+  }
+  .blog-list-item .item-time {
+    margin-left: auto !important;
+    font-size: 12px;
+  }
+  .blog-list-item .item-delete {
+    font-size: 13px;
+  }
+  .blog-list-item .item-image {
+    max-width: 100%;
+    height: auto;
+  }
 }
 </style>
 <script>
